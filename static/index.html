@@ -411,10 +411,29 @@
     }
 
     .input-area {
-      padding: 1rem 0 calc(1.5rem + env(safe-area-inset-bottom, 0px));
+      padding: 1rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
       border-top: 1px solid var(--border);
       flex-shrink: 0;
       background: var(--bg);
+    }
+
+    .site-footer {
+      flex-shrink: 0;
+      padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .site-footer a {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    .site-footer a:hover {
+      color: var(--text);
     }
 
     .input-row {
@@ -641,6 +660,10 @@
       </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">沪ICP备2026012564号-1</a>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
