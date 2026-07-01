@@ -9,11 +9,11 @@ from functools import reduce
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.config import DOCS_DIR, HOST, PORT
+from app.config import DOCS_DIR, HOST, PORT, SITE_URL
 from app.indexer import get_index
 from app.rag import SourceRef, ask, ask_stream
 from app.rate_limit import CHAT_LIMITS, REBUILD_LIMITS, setup_rate_limit
@@ -82,6 +82,26 @@ def _source_to_dict(s: SourceRef) -> dict:
 @app.get("/")
 async def index_page():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+def _seo_base_url(request: Request) -> str:
+    return SITE_URL or str(request.base_url).rstrip("/")
+
+
+def _render_seo_file(filename: str, request: Request, media_type: str) -> Response:
+    content = (STATIC_DIR / filename).read_text(encoding="utf-8")
+    content = content.replace("{{BASE_URL}}", _seo_base_url(request))
+    return Response(content=content, media_type=f"{media_type}; charset=utf-8")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+async def robots_txt(request: Request):
+    return _render_seo_file("robots.txt", request, "text/plain")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+async def sitemap_xml(request: Request):
+    return _render_seo_file("sitemap.xml", request, "application/xml")
 
 
 @app.get("/api/health")

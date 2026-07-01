@@ -20,6 +20,8 @@ MIN_ABSOLUTE_SCORE = float(os.getenv("RAG_MIN_ABSOLUTE_SCORE", "6.0"))
 
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))
+# 站点对外 URL（可选），用于 robots.txt / sitemap.xml；留空则按请求自动推断
+SITE_URL = os.getenv("SITE_URL", "").rstrip("/")
 
 # Rate limiting (for external deployment)
 RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "true").lower() in ("1", "true", "yes")
