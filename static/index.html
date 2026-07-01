@@ -142,6 +142,7 @@
 
     #chat-area {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
       padding: 1.5rem 0;
       display: flex;
@@ -651,6 +652,7 @@
           <button data-q="Jenkins Pipeline 怎么写？">Jenkins Pipeline</button>
         </div>
       </div>
+      <div id="chat-bottom-anchor" aria-hidden="true"></div>
     </div>
 
     <div class="input-area">
@@ -669,6 +671,7 @@
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
   <script>
     const chatArea = document.getElementById("chat-area");
+    const chatBottomAnchor = document.getElementById("chat-bottom-anchor");
     const welcome = document.getElementById("welcome");
     const questionEl = document.getElementById("question");
     const sendBtn = document.getElementById("send-btn");
@@ -676,6 +679,43 @@
     const rebuildBtn = document.getElementById("rebuild-btn");
 
     let busy = false;
+    let autoScrollEnabled = true;
+    let messageResizeObserver = null;
+
+    function isNearBottom(threshold = 100) {
+      return chatArea.scrollHeight - chatArea.scrollTop - chatArea.clientHeight <= threshold;
+    }
+
+    chatArea.addEventListener("scroll", () => {
+      autoScrollEnabled = isNearBottom();
+    }, { passive: true });
+
+    function scrollChatToBottom(force = false) {
+      if (!force && !autoScrollEnabled) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (chatBottomAnchor) {
+            chatBottomAnchor.scrollIntoView({ block: "end", behavior: "auto" });
+          } else {
+            chatArea.scrollTop = chatArea.scrollHeight;
+          }
+        });
+      });
+    }
+
+    function watchMessageGrowth(element) {
+      if (messageResizeObserver) messageResizeObserver.disconnect();
+      if (!element || typeof ResizeObserver === "undefined") return;
+      messageResizeObserver = new ResizeObserver(() => scrollChatToBottom());
+      messageResizeObserver.observe(element);
+    }
+
+    function stopWatchingMessageGrowth() {
+      if (messageResizeObserver) {
+        messageResizeObserver.disconnect();
+        messageResizeObserver = null;
+      }
+    }
 
     async function handleApiError(res) {
       if (res.status === 429) throw new Error("请求过于频繁，请稍后再试");
@@ -752,8 +792,12 @@
         <span class="role">${role === "user" ? "你" : "助手"}</span>
         <div class="bubble">${role === "user" ? escapeHtml(content) : ""}</div>
       `;
-      chatArea.appendChild(div);
-      chatArea.scrollTop = chatArea.scrollHeight;
+      if (chatBottomAnchor) {
+        chatArea.insertBefore(div, chatBottomAnchor);
+      } else {
+        chatArea.appendChild(div);
+      }
+      scrollChatToBottom(true);
       return div.querySelector(".bubble");
     }
 
@@ -816,7 +860,10 @@
       questionEl.style.height = "auto";
 
       appendMessage("user", question);
+      autoScrollEnabled = true;
       const botBubble = appendMessage("bot");
+      const botMessage = botBubble.closest(".message");
+      watchMessageGrowth(botMessage);
       botBubble.classList.add("typing");
       botBubble.textContent = "";
 
@@ -854,7 +901,7 @@
               answer += payload.data;
               botBubble.classList.remove("typing");
               setBubbleMarkdown(botBubble, answer);
-              chatArea.scrollTop = chatArea.scrollHeight;
+              scrollChatToBottom();
             } else if (payload.type === "error") {
               throw new Error(payload.data);
             }
@@ -866,11 +913,14 @@
         else setBubbleMarkdown(botBubble, answer);
         if (fromKb !== null) renderMeta(botBubble, fromKb);
         renderSources(botBubble, sources);
+        scrollChatToBottom(true);
       } catch (e) {
         botBubble.classList.remove("typing");
         botBubble.textContent = "请求失败: " + e.message;
         showToast(e.message);
+        scrollChatToBottom(true);
       } finally {
+        stopWatchingMessageGrowth();
         busy = false;
         sendBtn.disabled = false;
         questionEl.focus();
