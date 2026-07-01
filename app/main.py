@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import asyncio
 from contextlib import asynccontextmanager
 from functools import reduce
 from pathlib import Path
@@ -13,7 +14,9 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.config import DOCS_DIR, HOST, PORT, SITE_URL
+from app.config import API_LOG_ENABLED, DOCS_DIR, HOST, PORT, SITE_URL
+from app.api_log import setup_api_log
+from app.db import init_db, ping_db
 from app.indexer import get_index
 from app.rag import SourceRef, ask, ask_stream
 from app.rate_limit import CHAT_LIMITS, REBUILD_LIMITS, setup_rate_limit
@@ -31,6 +34,12 @@ def _apply_limits(*decorators):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if API_LOG_ENABLED:
+        try:
+            await asyncio.to_thread(init_db)
+        except Exception:
+            logger.exception("MySQL 初始化失败，API 访问日志将不可用")
+
     idx = get_index()
     stats = idx.stats()
     if stats["total_chunks"] == 0:
@@ -49,6 +58,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="个人知识库 RAG", version="1.0.0", lifespan=lifespan)
 setup_rate_limit(app)
+setup_api_log(app)
 
 
 class ChatRequest(BaseModel):
@@ -108,12 +118,18 @@ async def sitemap_xml(request: Request):
 async def health():
     idx = get_index()
     md_count = len(list(DOCS_DIR.glob("*.md"))) if DOCS_DIR.is_dir() else 0
-    return {
+    payload = {
         "status": "ok" if idx.stats()["total_chunks"] else "empty",
         "docs_dir": str(DOCS_DIR),
         "md_files_on_disk": md_count,
         **idx.stats(),
     }
+    if API_LOG_ENABLED:
+        try:
+            payload["api_log_db"] = await asyncio.to_thread(ping_db)
+        except Exception as exc:
+            payload["api_log_db"] = {"ok": False, "error": str(exc)}
+    return payload
 
 
 @app.post("/api/rebuild")

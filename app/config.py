@@ -23,6 +23,15 @@ PORT = int(os.getenv("PORT", "8000"))
 # 站点对外 URL（可选），用于 robots.txt / sitemap.xml；留空则按请求自动推断
 SITE_URL = os.getenv("SITE_URL", "").rstrip("/")
 
+# MySQL（接口访问日志）
+MYSQL_HOST = os.getenv("MYSQL_HOST", "127.0.0.1")
+MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
+MYSQL_DATABASE = os.getenv("MYSQL_DATABASE", "person_rag")
+MYSQL_USER = os.getenv("MYSQL_USER", "person_rag")
+MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "")
+API_LOG_ENABLED = os.getenv("API_LOG_ENABLED", "true").lower() in ("1", "true", "yes")
+API_LOG_MAX_BODY_CHARS = int(os.getenv("API_LOG_MAX_BODY_CHARS", "65535"))
+
 # Rate limiting (for external deployment)
 RATE_LIMIT_ENABLED = os.getenv("RATE_LIMIT_ENABLED", "true").lower() in ("1", "true", "yes")
 RATE_LIMIT_IP = os.getenv("RATE_LIMIT_IP", "60/minute")
