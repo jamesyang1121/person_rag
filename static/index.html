@@ -225,6 +225,91 @@
     .message.bot .bubble {
       background: var(--bot-bg);
       border: 1px solid var(--border);
+      white-space: normal;
+    }
+
+    .message.bot .bubble.markdown-body > :first-child { margin-top: 0; }
+    .message.bot .bubble.markdown-body > :last-child { margin-bottom: 0; }
+
+    .message.bot .bubble.markdown-body p {
+      margin: 0.65em 0;
+    }
+
+    .message.bot .bubble.markdown-body h1,
+    .message.bot .bubble.markdown-body h2,
+    .message.bot .bubble.markdown-body h3,
+    .message.bot .bubble.markdown-body h4 {
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 1em 0 0.5em;
+    }
+
+    .message.bot .bubble.markdown-body h1 { font-size: 1.25rem; }
+    .message.bot .bubble.markdown-body h2 { font-size: 1.12rem; }
+    .message.bot .bubble.markdown-body h3 { font-size: 1.02rem; }
+    .message.bot .bubble.markdown-body h4 { font-size: 0.95rem; }
+
+    .message.bot .bubble.markdown-body ul,
+    .message.bot .bubble.markdown-body ol {
+      margin: 0.5em 0;
+      padding-left: 1.4em;
+    }
+
+    .message.bot .bubble.markdown-body li {
+      margin: 0.25em 0;
+    }
+
+    .message.bot .bubble.markdown-body li > p {
+      margin: 0.25em 0;
+    }
+
+    .message.bot .bubble.markdown-body blockquote {
+      margin: 0.65em 0;
+      padding: 0.4em 0.85em;
+      border-left: 3px solid var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+      color: var(--text-muted);
+    }
+
+    .message.bot .bubble.markdown-body hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1em 0;
+    }
+
+    .message.bot .bubble.markdown-body a {
+      color: #60a5fa;
+      text-decoration: none;
+    }
+
+    .message.bot .bubble.markdown-body a:hover {
+      text-decoration: underline;
+    }
+
+    .message.bot .bubble.markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75em 0;
+      font-size: 0.88em;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .message.bot .bubble.markdown-body th,
+    .message.bot .bubble.markdown-body td {
+      border: 1px solid var(--border);
+      padding: 0.45em 0.65em;
+      text-align: left;
+    }
+
+    .message.bot .bubble.markdown-body th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+
+    .message.bot .bubble.markdown-body tr:nth-child(even) td {
+      background: rgba(15, 20, 25, 0.35);
     }
 
     .message.bot .bubble code {
@@ -283,8 +368,27 @@
 
     .source-card .excerpt {
       color: var(--text-muted);
-      font-family: var(--mono);
       font-size: 0.78rem;
+      line-height: 1.55;
+    }
+
+    .source-card .excerpt code {
+      font-family: var(--mono);
+      background: var(--bg);
+      padding: 0.1rem 0.3rem;
+      border-radius: 4px;
+      font-size: 0.92em;
+    }
+
+    .source-card .excerpt pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.5rem 0.65rem;
+      overflow-x: auto;
+      margin: 0.35rem 0;
+      font-family: var(--mono);
+      font-size: 0.75rem;
     }
 
     .answer-tag {
@@ -538,6 +642,8 @@
     </div>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
   <script>
     const chatArea = document.getElementById("chat-area");
     const welcome = document.getElementById("welcome");
@@ -648,7 +754,7 @@
         card.className = "source-card";
         card.innerHTML = `
           <div class="meta"><strong>${escapeHtml(s.source)}</strong> · ${escapeHtml(s.section)} · 相关度 ${s.score}</div>
-          <div class="excerpt">${escapeHtml(s.excerpt)}</div>
+          <div class="excerpt">${renderMarkdown(s.excerpt)}</div>
         `;
         list.appendChild(card);
       });
@@ -660,12 +766,21 @@
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     }
 
-    function formatMarkdown(text) {
-      let html = escapeHtml(text);
-      html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => `<pre><code>${code}</code></pre>`);
-      html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-      return html;
+    if (typeof marked !== "undefined") {
+      marked.use({ breaks: true, gfm: true });
+    }
+
+    function renderMarkdown(text) {
+      if (!text) return "";
+      if (typeof marked === "undefined" || typeof DOMPurify === "undefined") {
+        return escapeHtml(text).replace(/\n/g, "<br>");
+      }
+      return DOMPurify.sanitize(marked.parse(text));
+    }
+
+    function setBubbleMarkdown(bubble, text) {
+      bubble.classList.add("markdown-body");
+      bubble.innerHTML = renderMarkdown(text);
     }
 
     async function send() {
@@ -715,7 +830,7 @@
             } else if (payload.type === "token") {
               answer += payload.data;
               botBubble.classList.remove("typing");
-              botBubble.innerHTML = formatMarkdown(answer);
+              setBubbleMarkdown(botBubble, answer);
               chatArea.scrollTop = chatArea.scrollHeight;
             } else if (payload.type === "error") {
               throw new Error(payload.data);
@@ -725,6 +840,7 @@
 
         botBubble.classList.remove("typing");
         if (!answer) botBubble.textContent = "（无回答）";
+        else setBubbleMarkdown(botBubble, answer);
         if (fromKb !== null) renderMeta(botBubble, fromKb);
         renderSources(botBubble, sources);
       } catch (e) {
