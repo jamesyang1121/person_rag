@@ -106,6 +106,8 @@ def _format_query_params(request: Request) -> str | None:
 def _should_log(path: str) -> bool:
     if path.startswith("/static/"):
         return False
+    if path.startswith("/mcp"):
+        return True
     return path.startswith("/api/") or path in {"/", "/robots.txt", "/sitemap.xml"}
 
 

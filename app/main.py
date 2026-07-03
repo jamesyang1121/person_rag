@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.config import API_LOG_ENABLED, DOCS_DIR, HOST, PORT, SITE_URL
+from app.config import API_LOG_ENABLED, DOCS_DIR, HOST, MCP_ENABLED, MCP_MOUNT_PATH, PORT, SITE_URL
 from app.api_log import setup_api_log
 from app.db import init_db, ping_db
 from app.indexer import get_index
@@ -56,9 +56,30 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="个人知识库 RAG", version="1.0.0", lifespan=lifespan)
-setup_rate_limit(app)
-setup_api_log(app)
+def create_app() -> FastAPI:
+    app_lifespan = lifespan
+    mcp_asgi = None
+
+    if MCP_ENABLED:
+        from fastmcp.utilities.lifespan import combine_lifespans
+
+        from app.mcp_server import mcp
+
+        mcp_asgi = mcp.http_app(path="/")
+        app_lifespan = combine_lifespans(lifespan, mcp_asgi.lifespan)
+
+    app = FastAPI(title="个人知识库 RAG", version="1.0.0", lifespan=app_lifespan)
+    setup_rate_limit(app)
+    setup_api_log(app)
+
+    if mcp_asgi is not None:
+        app.mount(MCP_MOUNT_PATH, mcp_asgi)
+        logger.info("MCP 服务已挂载: %s", MCP_MOUNT_PATH)
+
+    return app
+
+
+app = create_app()
 
 
 class ChatRequest(BaseModel):

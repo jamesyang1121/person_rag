@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "person-rag-local": {
+      "command": "python",
+      "args": ["-m", "app.mcp_server"],
+      "cwd": "D:/CursorProject/person_rag"
+    },
+    "person-rag-remote": {
+      "url": "https://rag.keitang.com/mcp"
+    }
+  }
+}

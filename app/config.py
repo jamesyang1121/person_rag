@@ -23,6 +23,10 @@ PORT = int(os.getenv("PORT", "8000"))
 # 站点对外 URL（可选），用于 robots.txt / sitemap.xml；留空则按请求自动推断
 SITE_URL = os.getenv("SITE_URL", "").rstrip("/")
 
+# MCP 服务
+MCP_ENABLED = os.getenv("MCP_ENABLED", "true").lower() in ("1", "true", "yes")
+MCP_MOUNT_PATH = os.getenv("MCP_MOUNT_PATH", "/mcp")
+
 # MySQL（接口访问日志）
 MYSQL_HOST = os.getenv("MYSQL_HOST", "127.0.0.1")
 MYSQL_PORT = int(os.getenv("MYSQL_PORT", "3306"))
