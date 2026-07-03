@@ -14,7 +14,17 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from app.config import API_LOG_ENABLED, DOCS_DIR, HOST, MCP_ENABLED, MCP_MOUNT_PATH, PORT, SITE_URL
+from app.config import (
+    API_LOG_ENABLED,
+    DOCS_DIR,
+    HOST,
+    ICP_BEIAN_NUMBER,
+    ICP_BEIAN_URL,
+    MCP_ENABLED,
+    MCP_MOUNT_PATH,
+    PORT,
+    SITE_URL,
+)
 from app.api_log import setup_api_log
 from app.db import init_db, ping_db
 from app.indexer import get_index
@@ -111,12 +121,27 @@ def _source_to_dict(s: SourceRef) -> dict:
 
 
 @app.get("/")
-async def index_page():
-    return FileResponse(STATIC_DIR / "index.html")
+async def index_page(request: Request):
+    return _render_index_html(request)
 
 
 def _seo_base_url(request: Request) -> str:
     return SITE_URL or str(request.base_url).rstrip("/")
+
+
+def _render_index_html(request: Request) -> Response:
+    content = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
+    base = _seo_base_url(request)
+    content = content.replace("{{SITE_URL}}", base)
+    if ICP_BEIAN_NUMBER:
+        footer = (
+            f'<a href="{ICP_BEIAN_URL}" target="_blank" rel="noopener noreferrer">'
+            f"{ICP_BEIAN_NUMBER}</a>"
+        )
+    else:
+        footer = ""
+    content = content.replace("{{ICP_FOOTER}}", footer)
+    return Response(content=content, media_type="text/html; charset=utf-8")
 
 
 def _render_seo_file(filename: str, request: Request, media_type: str) -> Response:

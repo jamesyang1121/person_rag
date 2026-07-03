@@ -9,7 +9,7 @@
 ### Jenkins 构建步骤（Execute Shell）
 
 ```bash
-cd /var/lib/jenkins/workspace/Test-operation-center   # 进入工作目录
+cd /var/lib/jenkins/workspace/my-frontend   # 进入工作目录
 
 # 可选：检查环境
 node -v
@@ -24,19 +24,19 @@ npm run build                         # 打包
 
 # 打包压缩（方便传输）
 cd dist
-rm -rf Test-operation-center.tar.gz
-tar -zcvf Test-operation-center.tar.gz *
+rm -rf my-frontend.tar.gz
+tar -zcvf my-frontend.tar.gz *
 ```
 
 ### 部署步骤（Send build artifacts over SSH）
 
 ```bash
-cd /www/wwwroot/eoc.chem-cloud.com         # 目标目录
-tar -zxvf Beta-operation-center.tar.gz -C dist   # 解压
-rm -rf Beta-operation-center.tar.gz        # 清理
+cd /www/wwwroot/app.example.com         # 目标目录
+tar -zxvf my-frontend.tar.gz -C dist   # 解压
+rm -rf my-frontend.tar.gz        # 清理
 
 # Nginx 配置参考
-# root /www/wwwroot/eoc.chem-cloud.com/dist;
+# root /www/wwwroot/app.example.com/dist;
 # try_files $uri $uri/ /index.html;
 ```
 
@@ -61,7 +61,7 @@ docker save -o website.tar xchemi_website:latest     # 导出镜像文件
 #### 第二步：Jenkins SSH 发送到目标服务器
 ```
 Source files: website.tar
-Remote directory: /www/wwwroot/192.168.0.105.8019
+Remote directory: /www/wwwroot/app.example.com
 ```
 
 #### 第三步：目标服务器部署
@@ -74,7 +74,7 @@ docker volume inspect xchemi_static
 
 部署脚本（xxx.sh）：
 ```bash
-cd /www/wwwroot/192.168.0.105.8019
+cd /www/wwwroot/app.example.com
 docker load -i website.tar
 docker rm -f xchemi_website
 docker run \

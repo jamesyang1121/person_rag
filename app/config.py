@@ -22,6 +22,8 @@ HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))
 # 站点对外 URL（可选），用于 robots.txt / sitemap.xml；留空则按请求自动推断
 SITE_URL = os.getenv("SITE_URL", "").rstrip("/")
+ICP_BEIAN_NUMBER = os.getenv("ICP_BEIAN_NUMBER", "").strip()
+ICP_BEIAN_URL = os.getenv("ICP_BEIAN_URL", "https://beian.miit.gov.cn/").strip()
 
 # MCP 服务
 MCP_ENABLED = os.getenv("MCP_ENABLED", "true").lower() in ("1", "true", "yes")

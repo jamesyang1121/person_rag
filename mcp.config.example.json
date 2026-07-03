@@ -3,10 +3,10 @@
     "person-rag-local": {
       "command": "python",
       "args": ["-m", "app.mcp_server"],
-      "cwd": "D:/CursorProject/person_rag"
+      "cwd": "/path/to/person_rag"
     },
     "person-rag-remote": {
-      "url": "https://rag.keitang.com/mcp"
+      "url": "https://your-domain.com/mcp"
     }
   }
 }

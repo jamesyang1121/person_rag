@@ -270,7 +270,7 @@ tar xvf /tmp/home.tar -C /home/
 ```bash
 # 上传本地到远程
 scp /path/filename username@servername:/path/
-scp -P 53022 /var/builds/website.tar root@1.15.101.139:/www/wwwroot/
+scp -P 53022 /var/builds/website.tar root@203.0.113.10:/www/wwwroot/
 
 # 从远程下载
 scp username@servername:/path/filename /local/path/
@@ -317,7 +317,7 @@ sudo systemctl restart ssh
 
 ### SSH 登录
 ```bash
-ssh -l root 192.168.1.100 -p 53022
+ssh -l root 10.0.0.100 -p 53022
 ```
 
 ---
@@ -574,7 +574,7 @@ restorecon -Rv /share
 
 ### Windows 客户端连接
 1. **清除旧凭据**（关键！）：控制面板 → 凭据管理器 → Windows 凭据 → 删除服务器 IP 相关条目
-2. 映射网络驱动器：`\\192.168.1.100\share`
+2. 映射网络驱动器：`\\10.0.0.100\share`
 3. 输入凭据：用户名 `smbuser`，密码为 `smbpasswd` 设置的密码
 
 ### 排错速查

@@ -9,9 +9,9 @@
   <meta name="author" content="个人知识库 RAG" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0f1419" />
-  <link rel="canonical" href="https://rag.keitang.com/" />
+  <link rel="canonical" href="{{SITE_URL}}/" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://rag.keitang.com/" />
+  <meta property="og:url" content="{{SITE_URL}}/" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:title" content="个人知识库 RAG — 运维技术智能问答" />
   <meta property="og:description" content="基于 BM25 检索与 DeepSeek 的运维技术知识库问答，覆盖 Linux、Nginx、MySQL、Jenkins、Git 等文档。" />
@@ -24,7 +24,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "个人知识库 RAG",
-    "url": "https://rag.keitang.com/",
+    "url": "{{SITE_URL}}/",
     "description": "基于 BM25 检索与 DeepSeek 的运维技术知识库智能问答",
     "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Any",
@@ -426,6 +426,12 @@
       text-align: center;
     }
 
+    .site-footer:empty {
+      display: none;
+      padding: 0;
+      border: none;
+    }
+
     .site-footer a {
       color: var(--text-muted);
       font-size: 0.78rem;
@@ -663,9 +669,7 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">沪ICP备2026012564号-1</a>
-  </footer>
+  <footer class="site-footer">{{ICP_FOOTER}}</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>

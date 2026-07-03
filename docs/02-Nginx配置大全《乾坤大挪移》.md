@@ -160,7 +160,7 @@ http {
 
     server {
         listen 8885;
-        server_name 192.168.10.162;
+        server_name 10.0.0.50;
 
         location / {
             proxy_pass http://tomcats;
